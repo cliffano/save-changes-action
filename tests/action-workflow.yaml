@@ -12,3 +12,11 @@ jobs:
         with:
           message: 'Save changes'
           push_changes: 'false'
+      - name: Make a change to be saved on a branch
+        run: date > save-changes-test.txt
+      - name: Test Save Changes Action With Branch
+        uses: ./
+        with:
+          message: 'Save changes'
+          push_changes: 'false'
+          branch: 'save-changes/test'

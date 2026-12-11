@@ -1,0 +1,16 @@
+---
+name: Save Changes With Branch
+on: [workflow_dispatch]
+
+jobs:
+  save:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Save changes on a new branch
+        uses: cliffano/save-changes-action@main
+        with:
+          message: 'Save changes'
+          github_token: ${{ secrets.SAVE_CHANGES_GITHUB_TOKEN }}
+          branch: 'save-changes/${{ github.run_id }}'

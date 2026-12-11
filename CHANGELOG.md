@@ -6,8 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+- Add branch input to commit the changes on a separate branch
+- Add create_pull_request input to create a pull request from the branch
+- Add save with branch and create pull request examples
+- Add README Configuration section with input parameters
+
 ### Changed
 - Upgrade to Actobat 1.5.0
+- Skip pushing and creating a pull request when there is nothing to commit on a separate branch
+- Pass inputs to shell steps via environment variables instead of inline expressions
 
 ## 2.0.0 - 2026-07-19
 ### Added
