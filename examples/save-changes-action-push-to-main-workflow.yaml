@@ -1,0 +1,17 @@
+---
+name: Save Changes Push To Main
+on: [workflow_dispatch]
+
+jobs:
+  save:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Make some changes
+        run: date > changes.txt
+      - name: Save the changes and push them to the current branch
+        uses: cliffano/save-changes-action@main
+        with:
+          message: 'Save changes'
+          github_token: ${{ secrets.SAVE_CHANGES_GITHUB_TOKEN }}

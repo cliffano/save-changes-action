@@ -8,7 +8,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-      - name: Save changes on a new branch
+      - name: Make some changes
+        run: date > changes.txt
+      - name: Save the changes on a new branch
         uses: cliffano/save-changes-action@main
         with:
           message: 'Save changes'

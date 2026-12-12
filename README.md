@@ -13,26 +13,44 @@ GitHub Action for adding, committing, and pushing changes to a repository.
 
 ## Usage
 
-Save local changes with commit message 'Save changes':
+### Push changes to the current branch
+
+Save the changes made by previous steps and push them to the branch the workflow runs on:
 
 ```yaml
+on: [workflow_dispatch]
+
 jobs:
-  build:
+  save:
+    runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7
+      - run: date > changes.txt
       - uses: cliffano/save-changes-action@main
         with:
           message: 'Save changes'
-          push_changes: 'true'
+          github_token: ${{ secrets.SAVE_CHANGES_GITHUB_TOKEN }}
 ```
 
-When running tests, set push_changes to false so the action does not push commits or tags to remote repository.
+The action adds all changes in the working directory, commits them with the given message, and pushes the commit and tags back to the current branch.
 
-Save local changes on a new branch, instead of the current branch, e.g. when the default branch does not allow direct pushes:
+The github_token must be allowed to push to the current branch. If the branch is protected by a ruleset or branch protection rule that requires pull requests, the push is rejected; use a separate branch and a pull request instead.
+
+When running tests, set push_changes to `false` so the action does not push commits or tags to the remote repository.
+
+### Push changes to a separate branch
+
+Save the changes on a new branch, and push them to that branch instead of the current branch:
 
 ```yaml
+on: [workflow_dispatch]
+
 jobs:
-  build:
+  save:
+    runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7
+      - run: date > changes.txt
       - uses: cliffano/save-changes-action@main
         with:
           message: 'Save changes'
@@ -40,12 +58,25 @@ jobs:
           branch: 'save-changes/${{ github.run_id }}'
 ```
 
-Save local changes on a new branch and create a pull request from it into the current branch:
+When branch is set, the action creates that branch from the current branch before committing the changes, and pushes the commit to it instead of the current branch. The current branch is left unchanged.
+
+Use a branch name that is unique for each run, such as one containing `github.run_id`. If a branch with the same name already exists on the remote repository with different commits, the push is rejected.
+
+When there is nothing to commit, the branch is not pushed, so no empty branch is left behind.
+
+### Create pull request from a separate branch
+
+Save the changes on a new branch, and create a pull request from that branch into the current branch:
 
 ```yaml
+on: [workflow_dispatch]
+
 jobs:
-  build:
+  save:
+    runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7
+      - run: date > changes.txt
       - uses: cliffano/save-changes-action@main
         with:
           message: 'Save changes'
@@ -54,19 +85,25 @@ jobs:
           create_pull_request: 'true'
 ```
 
-When there is nothing to commit, the branch is neither pushed nor used to create a pull request. Use a unique branch name per run, e.g. with `github.run_id`, so that a rerun does not collide with an existing branch. Use a personal access token as `github_token`, since pull requests created with the default `GITHUB_TOKEN` do not trigger other workflows such as CI.
+When create_pull_request is `true`, the action creates a pull request from branch into the current branch, titled with the commit message. This requires branch to be set and push_changes to be `true`, otherwise the action fails before making any change. When there is nothing to commit, no pull request is created.
+
+Use a token other than the default `GITHUB_TOKEN`, otherwise the pull request does not trigger CI workflows and required status checks never report.
+
+More examples are in [`examples/`](examples/).
 
 ## Configuration
 
-| Input | Description | Required | Default |
-|-------|-------------|----------|---------|
-| github_token | GitHub token | Yes | - |
-| message | Commit message, also used as the pull request title | No | `Save changes` |
-| git_user_name | Git user name | No | `pakkunbot` |
-| git_user_email | Git user email | No | `pakkunbot@users.noreply.github.com` |
-| push_changes | Whether to push the commit and tags to remote repository | No | `'true'` |
-| branch | Name of the branch to create for the commit. When empty, the commit is made on the current branch | No | `''` |
-| create_pull_request | Whether to create a pull request from branch into the current branch. Requires branch to be set and push_changes to be `'true'` | No | `'false'` |
+### Input Parameters
+
+| Name | Type | Required | Default | Example |
+|------|------|----------|---------|---------|
+| `github_token` | string | Yes | | `${{ secrets.SAVE_CHANGES_GITHUB_TOKEN }}` |
+| `message` | string | No | `Save changes` | `Upgrade dependencies to latest` |
+| `git_user_name` | string | No | `pakkunbot` | `savebot` |
+| `git_user_email` | string | No | `pakkunbot@users.noreply.github.com` | `savebot@users.noreply.github.com` |
+| `push_changes` | string | No | `true` | `false` |
+| `branch` | string | No | `''` (commit on the current branch) | `save-changes/${{ github.run_id }}` |
+| `create_pull_request` | string | No | `false` | `true` |
 
 ## Colophon
 
