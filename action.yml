@@ -28,29 +28,92 @@ inputs:
     required: false
     default: pakkunbot@users.noreply.github.com
   push_changes:
-    description: Whether to push release commit and tags to remote repository
+    description: Whether to push the commit and tags to remote repository
     type: string
     required: false
     default: 'true'
+  branch:
+    description: Name of the branch to create for the commit. When empty, the commit is made on the current branch
+    type: string
+    required: false
+    default: ''
+  create_pull_request:
+    description: Whether to create a pull request from branch into the current branch. Requires branch to be set and push_changes to be 'true'
+    type: string
+    required: false
+    default: 'false'
 runs:
   using: composite
   steps:
+    - name: Validate inputs
+      shell: bash
+      env:
+        BRANCH: ${{ inputs.branch }}
+        CREATE_PULL_REQUEST: ${{ inputs.create_pull_request }}
+        PUSH_CHANGES: ${{ inputs.push_changes }}
+      run: |
+        if [ "${CREATE_PULL_REQUEST}" = "true" ]; then
+          if [ -z "${BRANCH}" ]; then
+            echo "::error::create_pull_request requires branch to be set"
+            exit 1
+          fi
+          if [ "${PUSH_CHANGES}" != "true" ]; then
+            echo "::error::create_pull_request requires push_changes to be 'true'"
+            exit 1
+          fi
+        fi
     - name: Set git user email
       shell: bash
-      run: git config --global user.email "${{ inputs.git_user_email }}"
+      env:
+        GIT_USER_EMAIL: ${{ inputs.git_user_email }}
+      run: git config --global user.email "${GIT_USER_EMAIL}"
     - name: Set git user name
       shell: bash
-      run: git config --global user.name "${{ inputs.git_user_name }}"
+      env:
+        GIT_USER_NAME: ${{ inputs.git_user_name }}
+      run: git config --global user.name "${GIT_USER_NAME}"
+    - name: Create branch
+      if: ${{ inputs.branch != '' }}
+      shell: bash
+      env:
+        BRANCH: ${{ inputs.branch }}
+      run: git checkout -b "${BRANCH}"
     - name: Add new files
       shell: bash
       run: git add -A || echo "Nothing to add"
     - name: Commit the changes
+      id: commit
       shell: bash
-      run: git commit -m "${{ inputs.message }}" || echo "Nothing to commit"
+      env:
+        MESSAGE: ${{ inputs.message }}
+      run: |
+        if git diff --cached --quiet; then
+          echo "Nothing to commit"
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+        else
+          git commit -m "${MESSAGE}"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        fi
+    # When committing to a new branch, skip pushing and creating a pull request
+    # if there is nothing to commit, avoiding an empty branch and pull request
     - name: Push the changes to remote repository
-      if: ${{ inputs.push_changes == 'true' }}
+      if: ${{ inputs.push_changes == 'true' && (inputs.branch == '' || steps.commit.outputs.changed == 'true') }}
       uses: ad-m/github-push-action@v1.3.0
       with:
         tags: true
         github_token: ${{ inputs.github_token }}
-        branch: ${{ github.ref }}
+        branch: ${{ inputs.branch || github.ref }}
+    - name: Create pull request from branch
+      if: ${{ inputs.create_pull_request == 'true' && steps.commit.outputs.changed == 'true' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github_token }}
+        BRANCH: ${{ inputs.branch }}
+        BASE_BRANCH: ${{ github.ref_name }}
+        MESSAGE: ${{ inputs.message }}
+      run: |
+        gh pr create \
+          --base "${BASE_BRANCH}" \
+          --head "${BRANCH}" \
+          --title "${MESSAGE}" \
+          --body "Changes saved by save-changes-action."
