@@ -1,7 +1,7 @@
 .github/workflows/ci-workflow.yaml
-  8:73      warning  too few spaces before comment: expected 2  (comments)
-  11:87     warning  too few spaces before comment: expected 2  (comments)
-  16:83     warning  too few spaces before comment: expected 2  (comments)
+  10:73     warning  too few spaces before comment: expected 2  (comments)
+  13:87     warning  too few spaces before comment: expected 2  (comments)
+  18:83     warning  too few spaces before comment: expected 2  (comments)
 
 .github/workflows/release-major-workflow.yaml
   10:80     warning  too few spaces before comment: expected 2  (comments)

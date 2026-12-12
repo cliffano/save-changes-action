@@ -1,2 +1,2 @@
-time="2026-12-12T01:14:57Z" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+time="2026-12-12T01:17:04Z" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
 [Test Local Action Outside Standard GitHub Workflows Directory/test] 🚧  Skipping unsupported platform -- Try running with `-P ubuntu-24.04=...`
