@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Rename example workflow to save-changes-action-push-to-main-workflow.yaml
-- Upgrade to Actobat 1.5.0
+- Upgrade to Actobat 1.7.0
 - Skip pushing and creating a pull request when there is nothing to commit on a separate branch
 - Pass inputs to shell steps via environment variables instead of inline expressions
 
