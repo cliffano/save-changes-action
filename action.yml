@@ -2,7 +2,7 @@
 name: Studio Save Changes GitHub Action
 description: |
   GitHub Action for adding, committing, and pushing changes to a repository.
-version: 2.1.0
+version: 2.1.1-pre.0
 author: Cliffano Subagio
 branding:
   icon: save
