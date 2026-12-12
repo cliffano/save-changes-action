@@ -13,7 +13,9 @@
 | <code>message</code> | <p>Commit message</p> | <code>false</code> | <code>Save changes</code> |
 | <code>git_user_name</code> | <p>Git user name</p> | <code>false</code> | <code>pakkunbot</code> |
 | <code>git_user_email</code> | <p>Git user email</p> | <code>false</code> | <code>pakkunbot@users.noreply.github.com</code> |
-| <code>push_changes</code> | <p>Whether to push release commit and tags to remote repository</p> | <code>false</code> | <code>true</code> |</p>
+| <code>push_changes</code> | <p>Whether to push the commit and tags to remote repository</p> | <code>false</code> | <code>true</code> |
+| <code>branch</code> | <p>Name of the branch to create for the commit. When empty, the commit is made on the current branch</p> | <code>false</code> | <code>""</code> |
+| <code>create_pull_request</code> | <p>Whether to create a pull request from branch into the current branch. Requires branch to be set and push_changes to be 'true'</p> | <code>false</code> | <code>false</code> |</p>
 <h2>Runs</h2>
 <p>This action is a <code>composite</code> action.</p>
 <h2>Usage</h2>
@@ -44,9 +46,21 @@ git_user_email:
 # Default: pakkunbot@users.noreply.github.com
 
 push_changes:
-# Whether to push release commit and tags to remote repository
+# Whether to push the commit and tags to remote repository
 #
 # Required: false
 # Default: true
+
+branch:
+# Name of the branch to create for the commit. When empty, the commit is made on the current branch
+#
+# Required: false
+# Default: ""
+
+create_pull_request:
+# Whether to create a pull request from branch into the current branch. Requires branch to be set and push_changes to be 'true'
+#
+# Required: false
+# Default: false
 </code></pre>
 <p>```</p>
